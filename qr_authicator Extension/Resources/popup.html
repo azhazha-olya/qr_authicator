@@ -2,10 +2,46 @@
 <html>
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="popup.css">
     <script type="module" src="popup.js"></script>
 </head>
 <body>
-    <strong>Hello World!</strong>
+    <div class="container">
+        <div class="header">
+            <h1>QR Authenticator</h1>
+            <button id="addBtn" class="btn-add">+ Добавить</button>
+        </div>
+        
+        <div id="accountsList" class="accounts-list"></div>
+        
+        <div id="emptyState" class="empty-state">
+            <p>Нет аккаунтов</p>
+            <p class="hint">Нажмите "Добавить" чтобы импортировать ключи</p>
+        </div>
+        
+        <div id="addModal" class="modal hidden">
+            <div class="modal-content">
+                <h2>Добавить аккаунт</h2>
+                <div class="tabs">
+                    <button class="tab active" data-tab="manual">Вручную</button>
+                    <button class="tab" data-tab="import">Импорт</button>
+                </div>
+                
+                <div id="manualTab" class="tab-content">
+                    <input type="text" id="accountName" placeholder="Название (например, Google)" class="input">
+                    <input type="text" id="secretKey" placeholder="Секретный ключ" class="input">
+                    <button id="saveManual" class="btn-primary">Сохранить</button>
+                </div>
+                
+                <div id="importTab" class="tab-content hidden">
+                    <textarea id="importData" placeholder="Вставьте otpauth:// или otpauth-migration:// URL" class="textarea"></textarea>
+                    <button id="importBtn" class="btn-primary">Импортировать</button>
+                </div>
+                
+                <button id="closeModal" class="btn-close">Закрыть</button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

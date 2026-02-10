@@ -1,10 +1,10 @@
 {
     "extension_name": {
-        "message": "qr_authicator Extension",
+        "message": "QR Authenticator",
         "description": "The display name for the extension."
     },
     "extension_description": {
-        "message": "This is qr_authicator Extension. You should tell us what your extension does here.",
+        "message": "Two-factor authentication (2FA) code generator with support for otpauth:// and otpauth-migration:// import",
         "description": "Description of what the extension does."
     }
 }
