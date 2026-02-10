@@ -67,7 +67,7 @@ h1 {
     padding: 16px;
     margin-bottom: 8px;
     cursor: pointer;
-    transition: transform 0.15s ease-out, box-shadow 0.2s;
+    transition: transform 0.15s ease-out, box-shadow 0.2s, opacity 0.2s;
     position: relative;
     border: 1px solid #f0f0f0;
     user-select: none;
@@ -78,7 +78,16 @@ h1 {
 }
 
 .account-card:active {
-    transform: scale(0.97);
+    cursor: grabbing;
+}
+
+.account-card.dragging {
+    opacity: 0.5;
+    cursor: grabbing;
+}
+
+.account-card.drag-over {
+    border-top: 3px solid #007aff;
 }
 
 .account-header {

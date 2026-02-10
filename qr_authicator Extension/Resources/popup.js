@@ -55,6 +55,8 @@ async function renderAccounts() {
 async function createAccountCard(account) {
     const card = document.createElement('div');
     card.className = 'account-card';
+    card.draggable = true;
+    card.dataset.accountId = account.id;
     
     const { code, remaining } = await generateTOTP(account.secret);
     
@@ -75,14 +77,69 @@ async function createAccountCard(account) {
     `;
     
     // Обработчик копирования по клику на всю карточку
+    let clickStartTime = 0;
+    let isDragging = false;
+    
+    card.addEventListener('mousedown', () => {
+        clickStartTime = Date.now();
+        isDragging = false;
+    });
+    
     card.addEventListener('click', async (e) => {
-        // Игнорируем клик если это кнопка удаления
-        if (e.target.closest('.btn-delete')) {
+        // Игнорируем клик если это кнопка удаления или было перетаскивание
+        if (e.target.closest('.btn-delete') || isDragging) {
+            return;
+        }
+        
+        // Игнорируем если это было долгое нажатие (начало drag)
+        const clickDuration = Date.now() - clickStartTime;
+        if (clickDuration > 200) {
             return;
         }
         
         const currentCode = card.querySelector('.code').dataset.code;
         await copyToClipboard(currentCode, card);
+    });
+    
+    // Drag and drop обработчики
+    card.addEventListener('dragstart', (e) => {
+        isDragging = true;
+        card.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', account.id);
+    });
+    
+    card.addEventListener('dragend', () => {
+        card.classList.remove('dragging');
+        setTimeout(() => {
+            isDragging = false;
+        }, 100);
+    });
+    
+    card.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        
+        const draggingCard = document.querySelector('.dragging');
+        if (draggingCard && draggingCard !== card) {
+            card.classList.add('drag-over');
+        }
+    });
+    
+    card.addEventListener('dragleave', () => {
+        card.classList.remove('drag-over');
+    });
+    
+    card.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        card.classList.remove('drag-over');
+        
+        const draggedId = e.dataTransfer.getData('text/plain');
+        const targetId = account.id;
+        
+        if (draggedId !== targetId) {
+            await reorderAccounts(draggedId, targetId);
+        }
     });
     
     // Обработчик удаления с подтверждением
@@ -151,6 +208,23 @@ async function copyToClipboard(code, card) {
         
         document.body.removeChild(textArea);
     }
+}
+
+// Перестановка аккаунтов
+async function reorderAccounts(draggedId, targetId) {
+    const draggedIndex = accounts.findIndex(acc => acc.id === draggedId);
+    const targetIndex = accounts.findIndex(acc => acc.id === targetId);
+    
+    if (draggedIndex === -1 || targetIndex === -1) return;
+    
+    // Удаляем перетаскиваемый элемент
+    const [draggedAccount] = accounts.splice(draggedIndex, 1);
+    
+    // Вставляем на новое место
+    accounts.splice(targetIndex, 0, draggedAccount);
+    
+    await saveAccounts();
+    renderAccounts();
 }
 
 // Экранирование HTML
