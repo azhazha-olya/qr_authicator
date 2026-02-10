@@ -61,46 +61,46 @@ async function createAccountCard(account) {
     card.innerHTML = `
         <div class="account-header">
             <div class="account-name">${escapeHtml(account.name)}</div>
-            <button class="btn-delete" data-id="${account.id}">Удалить</button>
+            <button class="btn-delete" data-id="${account.id}">удалить</button>
         </div>
         <div class="code-display">
-            <div class="code" data-code="${code}" title="Нажмите чтобы скопировать">${formatCode(code)}</div>
-            <div class="timer">
-                <svg class="timer-circle" width="40" height="40">
-                    <circle cx="20" cy="20" r="18" fill="none" stroke="#e0e0e0" stroke-width="3"/>
-                    <circle cx="20" cy="20" r="18" fill="none" stroke="#007aff" stroke-width="3"
-                            stroke-dasharray="${2 * Math.PI * 18}"
-                            stroke-dashoffset="${2 * Math.PI * 18 * (1 - remaining / 30)}"
-                            stroke-linecap="round"/>
-                </svg>
+            <div class="code" data-code="${code}">${formatCode(code)}</div>
+            <div class="timer-container">
+                <div class="timer-bar">
+                    <div class="timer-progress"></div>
+                </div>
                 <div class="timer-text">${remaining}</div>
             </div>
         </div>
     `;
     
-    // Обработчик копирования кода
-    const codeElement = card.querySelector('.code');
-    codeElement.addEventListener('click', async () => {
-        await copyToClipboard(code, codeElement);
+    // Обработчик копирования по клику на всю карточку
+    card.addEventListener('click', async (e) => {
+        // Игнорируем клик если это кнопка удаления
+        if (e.target.closest('.btn-delete')) {
+            return;
+        }
+        
+        const currentCode = card.querySelector('.code').dataset.code;
+        await copyToClipboard(currentCode, card);
     });
     
     // Обработчик удаления с подтверждением
     const deleteBtn = card.querySelector('.btn-delete');
     let deleteTimeout = null;
     
-    deleteBtn.addEventListener('click', () => {
+    deleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        
         if (deleteBtn.classList.contains('confirm')) {
-            // Подтверждено - удаляем
             clearTimeout(deleteTimeout);
             deleteAccount(account.id);
         } else {
-            // Первый клик - запрашиваем подтверждение
-            deleteBtn.textContent = 'Точно?';
+            deleteBtn.textContent = 'точно?';
             deleteBtn.classList.add('confirm');
             
-            // Через 3 секунды возвращаем обратно
             deleteTimeout = setTimeout(() => {
-                deleteBtn.textContent = 'Удалить';
+                deleteBtn.textContent = 'удалить';
                 deleteBtn.classList.remove('confirm');
             }, 3000);
         }
@@ -118,21 +118,16 @@ function formatCode(code) {
 }
 
 // Копирование в буфер обмена
-async function copyToClipboard(code, element) {
+async function copyToClipboard(code, card) {
     try {
         await navigator.clipboard.writeText(code);
         
-        // Легкая подсветка
-        element.style.backgroundColor = '#e3f2fd';
-        element.style.borderRadius = '8px';
-        element.style.padding = '4px 8px';
-        element.style.margin = '-4px -8px';
+        // Легкая анимация масштаба
+        card.style.transform = 'scale(0.97)';
         
         setTimeout(() => {
-            element.style.backgroundColor = '';
-            element.style.padding = '';
-            element.style.margin = '';
-        }, 300);
+            card.style.transform = '';
+        }, 150);
     } catch (error) {
         console.error('Error copying to clipboard:', error);
         
@@ -146,12 +141,10 @@ async function copyToClipboard(code, element) {
         
         try {
             document.execCommand('copy');
-            element.style.backgroundColor = '#e3f2fd';
-            element.style.borderRadius = '8px';
-            
+            card.style.transform = 'scale(0.97)';
             setTimeout(() => {
-                element.style.backgroundColor = '';
-            }, 300);
+                card.style.transform = '';
+            }, 150);
         } catch (err) {
             console.error('Fallback copy failed:', err);
         }
@@ -192,21 +185,21 @@ async function updateTimers() {
         
         // Обновляем таймер
         const timerText = card.querySelector('.timer-text');
-        const timerCircle = card.querySelector('.timer-circle circle:last-child');
+        const timerProgress = card.querySelector('.timer-progress');
         
         if (timerText) {
             timerText.textContent = remaining;
         }
         
-        if (timerCircle) {
-            const circumference = 2 * Math.PI * 18;
-            timerCircle.setAttribute('stroke-dashoffset', circumference * (1 - remaining / 30));
+        if (timerProgress) {
+            const percentage = (remaining / 30) * 100;
+            timerProgress.style.width = `${percentage}%`;
             
-            // Меняем цвет таймера на красный в последние 10 секунд
+            // Меняем цвет в последние 10 секунд
             if (remaining <= 10) {
-                timerCircle.setAttribute('stroke', '#ff3b30');
+                timerProgress.style.background = '#ff3b30';
             } else {
-                timerCircle.setAttribute('stroke', '#007aff');
+                timerProgress.style.background = '#007aff';
             }
         }
         
@@ -214,7 +207,7 @@ async function updateTimers() {
         const codeElement = card.querySelector('.code');
         const currentCode = codeElement.dataset.code;
         
-        // Меняем цвет кода на красный в последние 10 секунд
+        // Меняем цвет кода в последние 10 секунд
         if (remaining <= 10) {
             codeElement.style.color = '#ff3b30';
         } else {
@@ -349,12 +342,8 @@ function setupEventListeners() {
         tab.addEventListener('click', () => switchTab(tab.dataset.tab));
     });
     
-    // Закрытие модального окна по клику вне его
-    document.getElementById('addModal').addEventListener('click', (e) => {
-        if (e.target.id === 'addModal') {
-            closeModal();
-        }
-    });
+    // Закрытие модального окна по клику на overlay
+    document.querySelector('.modal-overlay')?.addEventListener('click', closeModal);
 }
 
 // Очистка при закрытии

@@ -9,37 +9,51 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>QR Authenticator</h1>
-            <button id="addBtn" class="btn-add">+ Добавить</button>
+            <h1>Authenticator</h1>
+            <button id="addBtn" class="btn-icon" title="Добавить аккаунт">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
         </div>
         
         <div id="accountsList" class="accounts-list"></div>
         
         <div id="emptyState" class="empty-state">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="32" r="30" stroke="#ddd" stroke-width="2"/>
+                <path d="M32 20V44M20 32H44" stroke="#ddd" stroke-width="2" stroke-linecap="round"/>
+            </svg>
             <p>Нет аккаунтов</p>
-            <p class="hint">Нажмите "Добавить" чтобы импортировать ключи</p>
         </div>
         
         <div id="addModal" class="modal hidden">
+            <div class="modal-overlay"></div>
             <div class="modal-content">
-                <h2>Добавить аккаунт</h2>
+                <div class="modal-header">
+                    <h2>Добавить</h2>
+                    <button id="closeModal" class="btn-icon">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M5 5L15 15M5 15L15 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                </div>
+                
                 <div class="tabs">
-                    <button class="tab active" data-tab="manual">Вручную</button>
-                    <button class="tab" data-tab="import">Импорт</button>
+                    <button class="tab active" data-tab="import">Импорт</button>
+                    <button class="tab" data-tab="manual">Вручную</button>
                 </div>
                 
-                <div id="manualTab" class="tab-content">
-                    <input type="text" id="accountName" placeholder="Название (например, Google)" class="input">
-                    <input type="text" id="secretKey" placeholder="Секретный ключ" class="input">
-                    <button id="saveManual" class="btn-primary">Сохранить</button>
-                </div>
-                
-                <div id="importTab" class="tab-content hidden">
-                    <textarea id="importData" placeholder="Вставьте otpauth:// или otpauth-migration:// URL" class="textarea"></textarea>
+                <div id="importTab" class="tab-content">
+                    <textarea id="importData" placeholder="otpauth:// или otpauth-migration://" class="textarea"></textarea>
                     <button id="importBtn" class="btn-primary">Импортировать</button>
                 </div>
                 
-                <button id="closeModal" class="btn-close">Закрыть</button>
+                <div id="manualTab" class="tab-content hidden">
+                    <input type="text" id="accountName" placeholder="Название" class="input">
+                    <input type="text" id="secretKey" placeholder="Секретный ключ" class="input">
+                    <button id="saveManual" class="btn-primary">Добавить</button>
+                </div>
             </div>
         </div>
     </div>
